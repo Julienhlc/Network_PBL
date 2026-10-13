@@ -205,6 +205,31 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# IDE and editor settings
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# AirMes SQLite runtime database files
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# AirMes uploaded media and other runtime-generated files
+backend/media/
+uploads/
+uploaded_media/
+runtime/
+
+# Common operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
 # Ruff stuff:
 .ruff_cache/
 

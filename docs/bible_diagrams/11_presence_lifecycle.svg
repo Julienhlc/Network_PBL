@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">Presence uses first and last authenticated connection</text>
+<rect x="55" y="100" width="205" height="75" class="box"/>
+<text x="157.5" y="137.5" class="label">Open tab 1</text>
+<rect x="330" y="100" width="205" height="75" class="accent"/>
+<text x="432.5" y="126.5" class="label">1 connection</text>
+<text x="432.5" y="149.5" class="small">ONLINE</text>
+<rect x="605" y="100" width="205" height="75" class="box"/>
+<text x="707.5" y="137.5" class="label">Open tab 2</text>
+<rect x="880" y="100" width="185" height="75" class="box"/>
+<text x="972.5" y="126.5" class="label">2 connections</text>
+<text x="972.5" y="149.5" class="small">still online</text>
+<rect x="880" y="350" width="185" height="75" class="box"/>
+<text x="972.5" y="376.5" class="label">Close tab 1</text>
+<text x="972.5" y="399.5" class="small">still online</text>
+<rect x="605" y="350" width="205" height="75" class="box"/>
+<text x="707.5" y="387.5" class="label">1 connection</text>
+<rect x="330" y="350" width="205" height="75" class="box"/>
+<text x="432.5" y="387.5" class="label">Close tab 2</text>
+<rect x="55" y="350" width="205" height="75" class="temp"/>
+<text x="157.5" y="376.5" class="label">0 connections</text>
+<text x="157.5" y="399.5" class="small">OFFLINE</text>
+<line x1="260" y1="137" x2="330" y2="137" class="arrow"/>
+<line x1="535" y1="137" x2="605" y2="137" class="arrow"/>
+<line x1="810" y1="137" x2="880" y2="137" class="arrow"/>
+<line x1="972" y1="175" x2="972" y2="350" class="arrow"/>
+<line x1="880" y1="387" x2="810" y2="387" class="arrow"/>
+<line x1="605" y1="387" x2="535" y2="387" class="arrow"/>
+<line x1="330" y1="387" x2="260" y2="387" class="arrow"/>
+</svg>

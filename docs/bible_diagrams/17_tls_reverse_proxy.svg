@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">Planned HTTPS/WSS reverse-proxy model</text>
+<rect x="45" y="135" width="220" height="110" class="accent"/>
+<text x="155.0" y="179.0" class="label">Remote browser</text>
+<text x="155.0" y="202.0" class="small">HTTPS + WSS</text>
+<rect x="360" y="110" width="270" height="160" class="box"/>
+<text x="495.0" y="179.0" class="label">TLS reverse proxy</text>
+<text x="495.0" y="202.0" class="small">certificate, port 443</text>
+<rect x="740" y="80" width="320" height="105" class="box"/>
+<text x="900.0" y="121.5" class="label">AirMes HTTP</text>
+<text x="900.0" y="144.5" class="small">private :8000</text>
+<rect x="740" y="310" width="320" height="105" class="box"/>
+<text x="900.0" y="351.5" class="label">AirMes WebSocket</text>
+<text x="900.0" y="374.5" class="small">private :8001</text>
+<line x1="265" y1="190" x2="360" y2="190" class="arrow"/>
+<text x="312.5" y="182.0" class="small">encrypted TCP</text>
+<line x1="630" y1="170" x2="740" y2="132" class="arrow"/>
+<text x="685.0" y="143.0" class="small">proxied HTTP</text>
+<line x1="630" y1="210" x2="740" y2="362" class="arrow"/>
+<text x="685.0" y="278.0" class="small">proxied WebSocket</text>
+<text x="50" y="520" class="note">This is a deployment recommendation, not functionality implemented by the current repository.</text>
+</svg>

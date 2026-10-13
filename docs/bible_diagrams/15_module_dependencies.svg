@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">Backend module dependency map</text>
+<rect x="35" y="80" width="190" height="75" class="accent"/>
+<text x="130.0" y="117.5" class="label">server</text>
+<rect x="270" y="80" width="200" height="75" class="accent"/>
+<text x="370.0" y="117.5" class="label">http_server</text>
+<rect x="515" y="80" width="190" height="75" class="accent"/>
+<text x="610.0" y="117.5" class="label">realtime</text>
+<rect x="750" y="80" width="160" height="75" class="temp"/>
+<text x="830.0" y="117.5" class="label">sessions</text>
+<rect x="955" y="80" width="130" height="75" class="box"/>
+<text x="1020.0" y="117.5" class="label">config</text>
+<rect x="80" y="300" width="170" height="75" class="box"/>
+<text x="165.0" y="337.5" class="label">users</text>
+<rect x="295" y="300" width="170" height="75" class="box"/>
+<text x="380.0" y="337.5" class="label">passwords</text>
+<rect x="510" y="300" width="190" height="75" class="box"/>
+<text x="605.0" y="337.5" class="label">conversations</text>
+<rect x="745" y="300" width="150" height="75" class="box"/>
+<text x="820.0" y="337.5" class="label">groups</text>
+<rect x="940" y="300" width="145" height="75" class="box"/>
+<text x="1012.5" y="337.5" class="label">messages</text>
+<rect x="270" y="500" width="180" height="75" class="box"/>
+<text x="360.0" y="537.5" class="label">media</text>
+<rect x="650" y="500" width="190" height="75" class="store"/>
+<text x="745.0" y="537.5" class="label">database</text>
+<line x1="225" y1="117" x2="270" y2="117" class="arrow"/>
+<line x1="225" y1="130" x2="515" y2="130" class="arrow"/>
+<line x1="470" y1="110" x2="750" y2="110" class="arrow"/>
+<line x1="705" y1="130" x2="750" y2="130" class="arrow"/>
+<line x1="470" y1="145" x2="510" y2="337" class="arrow"/>
+<line x1="470" y1="135" x2="745" y2="337" class="arrow"/>
+<line x1="470" y1="125" x2="940" y2="337" class="arrow"/>
+<line x1="705" y1="145" x2="940" y2="337" class="arrow"/>
+<line x1="165" y1="300" x2="740" y2="155" class="arrow"/>
+<line x1="380" y1="300" x2="165" y2="375" class="arrow"/>
+<line x1="1012" y1="375" x2="450" y2="537" class="arrow"/>
+<line x1="1012" y1="375" x2="840" y2="537" class="arrow"/>
+<line x1="595" y1="375" x2="745" y2="537" class="arrow"/>
+<line x1="820" y1="375" x2="745" y2="500" class="arrow"/>
+<line x1="360" y1="500" x2="940" y2="375" class="arrow"/>
+</svg>

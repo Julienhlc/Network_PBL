@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirMes test frontend</title>
+  <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+  <main id="login-view" class="login-view">
+    <form id="login-form" class="card login-card">
+      <p class="eyebrow">AirMes</p>
+      <h1>Backend test frontend</h1>
+      <p class="muted">A small development client for exercising the HTTP and WebSocket APIs.</p>
+
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button type="submit">Log in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="app-view" class="app-view" hidden>
+    <header class="topbar">
+      <div>
+        <strong>AirMes</strong>
+        <span class="test-label">test frontend</span>
+      </div>
+      <div class="session-controls">
+        <span id="current-user"></span>
+        <span id="connection-status" class="status offline">WebSocket offline</span>
+        <button id="reconnect-button" class="secondary" type="button" hidden>Reconnect</button>
+        <button id="logout-button" class="secondary" type="button">Log out</button>
+      </div>
+    </header>
+
+    <p id="app-notice" class="notice" role="status"></p>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <section>
+          <h2>Conversations</h2>
+          <div id="conversation-list" class="conversation-list"></div>
+        </section>
+
+        <section class="sidebar-form">
+          <h3>Start a direct chat</h3>
+          <form id="direct-form">
+            <label for="direct-user">User</label>
+            <select id="direct-user" required></select>
+            <button type="submit">Open chat</button>
+          </form>
+        </section>
+
+        <section class="sidebar-form">
+          <h3>Create a group</h3>
+          <form id="group-form">
+            <label for="group-name">Group name</label>
+            <input id="group-name" maxlength="100" required>
+            <button type="submit">Create group</button>
+          </form>
+        </section>
+      </aside>
+
+      <section class="chat-panel">
+        <header class="chat-header">
+          <div>
+            <h2 id="conversation-title">Choose a conversation</h2>
+            <p id="conversation-details" class="muted"></p>
+          </div>
+          <div id="group-controls" class="group-controls" hidden>
+            <button id="rename-group" class="secondary owner-control" type="button">Rename</button>
+            <button id="add-member" class="secondary owner-control" type="button">Add member</button>
+            <button id="remove-member" class="secondary owner-control" type="button">Remove member</button>
+            <button id="transfer-owner" class="secondary owner-control" type="button">Transfer owner</button>
+            <button id="leave-group" class="secondary member-control" type="button">Leave</button>
+            <button id="delete-group" class="danger owner-control" type="button">Delete</button>
+          </div>
+        </header>
+
+        <div id="message-list" class="message-list" aria-live="polite">
+          <p class="empty-state">Select a conversation to load its messages.</p>
+        </div>
+        <p id="typing-indicator" class="typing-indicator" aria-live="polite"></p>
+
+        <form id="composer-form" class="composer">
+          <div id="reply-preview" class="reply-preview" hidden>
+            <span id="reply-text"></span>
+            <button id="cancel-reply" class="link-button" type="button">Cancel reply</button>
+          </div>
+          <label class="visually-hidden" for="message-input">Message</label>
+          <textarea id="message-input" rows="3" placeholder="Write a message" disabled></textarea>
+          <div class="composer-actions">
+            <button id="send-message" type="submit" disabled>Send text</button>
+            <label class="file-label" for="image-input">Choose image</label>
+            <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" disabled>
+            <button id="send-image" class="secondary" type="button" disabled>Upload image</button>
+            <span id="selected-file" class="muted">No image selected</span>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js?v=12"></script>
+</body>
+</html>

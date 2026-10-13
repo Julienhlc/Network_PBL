@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">LAN deployment</text>
+<rect x="55" y="120" width="280" height="160" class="accent"/>
+<text x="195.0" y="178.0" class="label">Xavier PC / server</text>
+<text x="195.0" y="201.0" class="small">192.168.1.20</text>
+<text x="195.0" y="224.0" class="small">AirMes binds for LAN</text>
+<rect x="785" y="120" width="280" height="160" class="accent"/>
+<text x="925.0" y="178.0" class="label">Bob PC / browser</text>
+<text x="925.0" y="201.0" class="small">192.168.1.31</text>
+<text x="925.0" y="224.0" class="small">uses server IP</text>
+<rect x="420" y="360" width="280" height="100" class="box"/>
+<text x="560.0" y="399.0" class="label">Wi-Fi / Ethernet LAN</text>
+<text x="560.0" y="422.0" class="small">router + firewall</text>
+<line x1="335" y1="200" x2="785" y2="200" class="arrow"/>
+<text x="560.0" y="192.0" class="small">HTTP :8000 and WS :8001</text>
+<line x1="195" y1="280" x2="480" y2="360" class="arrow"/>
+<line x1="925" y1="280" x2="640" y2="360" class="arrow"/>
+<text x="60" y="535" class="note">Current defaults bind to 127.0.0.1, so LAN access requires explicit configuration changes.</text>
+</svg>

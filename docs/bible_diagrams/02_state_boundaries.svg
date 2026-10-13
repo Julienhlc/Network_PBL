@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">Persistent and process-local state</text>
+<rect x="70" y="105" width="450" height="390" class="store"/>
+<text x="295.0" y="300.0" class="label">Persistent state</text>
+<rect x="600" y="105" width="450" height="390" class="temp"/>
+<text x="825.0" y="300.0" class="label">Process-local state</text>
+<rect x="125" y="205" width="340" height="85" class="box"/>
+<text x="295.0" y="236.5" class="label">SQLite rows</text>
+<text x="295.0" y="259.5" class="small">users, conversations, messages</text>
+<rect x="125" y="345" width="340" height="85" class="box"/>
+<text x="295.0" y="376.5" class="label">Media files</text>
+<text x="295.0" y="399.5" class="small">PNG / JPEG / WebP</text>
+<rect x="655" y="185" width="340" height="85" class="box"/>
+<text x="825.0" y="227.5" class="label">Session token dictionary</text>
+<rect x="655" y="315" width="340" height="85" class="box"/>
+<text x="825.0" y="357.5" class="label">WebSocket connection registry</text>
+<line x1="520" y1="300" x2="600" y2="300" class="arrow dash"/>
+<text x="560.0" y="292.0" class="small">restart boundary</text>
+<text x="75" y="555" class="note">A restart keeps SQLite and media, but loses sessions, presence, typing, and open sockets.</text>
+</svg>

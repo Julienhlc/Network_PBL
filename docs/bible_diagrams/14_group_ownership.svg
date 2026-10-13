@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#35556f"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>.title{font:700 26px Arial,sans-serif;fill:#15344b}.box{fill:#fff;stroke:#35556f;stroke-width:2;rx:10}.accent{fill:#e7f2f8;stroke:#176b87;stroke-width:2;rx:10}.store{fill:#fff5dc;stroke:#9a6812;stroke-width:2;rx:10}.temp{fill:#f2eafe;stroke:#7351a4;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#163247;text-anchor:middle}.small{font:14px Arial,sans-serif;fill:#34495e;text-anchor:middle}.arrow{stroke:#35556f;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dash{stroke-dasharray:7 6}.note{font:14px Arial,sans-serif;fill:#4b6070}</style>
+<text x="40" y="44" class="title">Group ownership state transitions</text>
+<rect x="60" y="100" width="250" height="100" class="accent"/>
+<text x="185.0" y="139.0" class="label">Created group</text>
+<text x="185.0" y="162.0" class="small">Xavier = owner</text>
+<rect x="435" y="100" width="250" height="100" class="box"/>
+<text x="560.0" y="139.0" class="label">Add Bob</text>
+<text x="560.0" y="162.0" class="small">Bob = member</text>
+<rect x="810" y="100" width="250" height="100" class="accent"/>
+<text x="935.0" y="139.0" class="label">Transfer ownership</text>
+<text x="935.0" y="162.0" class="small">Bob = owner</text>
+<rect x="810" y="370" width="250" height="100" class="box"/>
+<text x="935.0" y="409.0" class="label">Xavier remains</text>
+<text x="935.0" y="432.0" class="small">normal member</text>
+<rect x="435" y="370" width="250" height="100" class="box"/>
+<text x="560.0" y="420.0" class="label">Bob may rename/add/remove</text>
+<rect x="60" y="370" width="250" height="100" class="box"/>
+<text x="185.0" y="420.0" class="label">Owner may delete group</text>
+<line x1="310" y1="150" x2="435" y2="150" class="arrow"/>
+<line x1="685" y1="150" x2="810" y2="150" class="arrow"/>
+<line x1="935" y1="200" x2="935" y2="370" class="arrow"/>
+<line x1="810" y1="420" x2="685" y2="420" class="arrow"/>
+<line x1="435" y1="420" x2="310" y2="420" class="arrow"/>
+</svg>
