@@ -1,0 +1,30 @@
+.sparkle {
+  position: absolute;
+  color: #d75be9;
+  pointer-events: none;
+  text-shadow:
+    0 0 8px #e7a1f1,
+    0 0 20px #e7a1f1;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(15deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
