@@ -19,6 +19,19 @@ struct DetailView: View {
         HStack(spacing: 0) {
             VStack {
                 HStack (spacing: 15){
+                    // Показ/скрытие списка чатов (вместо кнопки системного тулбара).
+                    Button(action: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            homeData.isChatListVisible.toggle()
+                        }
+                    }, label: {
+                        Image(systemName: "sidebar.left")
+                            .font(.title2)
+                            .foregroundColor(homeData.isChatListVisible ? .blue : .primary)
+                    })
+                    .buttonStyle(PlainButtonStyle())
+                    .help(homeData.isChatListVisible ? "Hide chat list" : "Show chat list")
+
                     Text(user.userName)
                         .font(.title2)
                     
@@ -130,6 +143,12 @@ struct MessageCardView: View {
     var user: RecentMessage
     var width: CGFloat
 
+    // Ограничиваем ширину пузыря: на весь экран сообщения
+    // не должны растягиваться на половину монитора.
+    private var maxBubbleWidth: CGFloat {
+        min(width / 2, 680)
+    }
+
     var body: some View {
         HStack (spacing: 10){
 
@@ -142,7 +161,7 @@ struct MessageCardView: View {
                     .padding(10)
                     .background(Color.blue)
                     .cornerRadius(10)
-                    .frame(minWidth: 0, maxWidth: width / 2, alignment: .trailing)
+                    .frame(minWidth: 0, maxWidth: maxBubbleWidth, alignment: .trailing)
                 
             } else {
                 
@@ -158,7 +177,7 @@ struct MessageCardView: View {
                     .padding(10)
                     .background(Color.primary.opacity(0.2))
                     .clipShape(MessageBubble())
-                    .frame(minWidth: 0, maxWidth: width / 2, alignment: .leading)
+                    .frame(minWidth: 0, maxWidth: maxBubbleWidth, alignment: .leading)
                 
                 Spacer()
             }

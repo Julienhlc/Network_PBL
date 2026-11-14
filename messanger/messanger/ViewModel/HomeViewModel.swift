@@ -28,4 +28,7 @@ class HomeViewModel: ObservableObject {
     
     // Piced Exanded Teb...
     @Published var pickedTab: String = "Media"
+
+    // Chat list visibility...
+    @Published var isChatListVisible = true
 }
