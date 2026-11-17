@@ -41,9 +41,19 @@ presence, and typing. Its first AirMes message must authenticate with the token
 returned by HTTP login. Tokens are not placed in WebSocket URLs. WebSocket does
 not create persistent messages; those mutations remain HTTP operations.
 
-The CORS allowlist is defined in `backend/config.py`. Unknown origins receive
-no CORS permission headers. Change the allowlist deliberately if the frontend
-development address changes; do not replace it with a wildcard by default.
+The allowed browser origins are defined in `backend/config.py`. They are used
+both for CORS and for the WebSocket `Origin` check. Unknown origins receive no
+CORS permission headers and cannot open a WebSocket. Without configuration, the
+two local port-8080 development origins are allowed.
+
+For a deployment, set the `AIRMES_ALLOWED_ORIGINS` environment variable to a
+comma-separated list of explicit origins before starting the backend:
+
+```text
+AIRMES_ALLOWED_ORIGINS=https://<DOMAIN>,https://www.<DOMAIN>
+```
+
+The `*` wildcard is rejected at startup.
 
 ## Intended deployed boundary
 
@@ -63,18 +73,21 @@ AirMes Python backend
 ```
 
 The reverse proxy would provide certificates and route HTTPS API traffic to
-port 8000 and WSS traffic to port 8001. Installing or configuring that proxy is
-outside the current project.
+port 8000 and WSS traffic to port 8001, for example `/ws*` to 8001 and every
+other path to 8000. It must append the client address to `X-Forwarded-For`:
+the login rate limit uses the last value of that header when the direct peer is
+a loopback address. Installing or configuring that proxy is outside the
+current project.
 
 ## Current limitations
 
 - HTTP and WebSocket traffic is unencrypted during local development.
 - Session tokens live only in process memory, have no time-based expiration,
   and are invalid after restart.
-- The standard-library development server has no production hardening, rate
-  limiting, or multi-process session sharing.
+- The standard-library development server has no production hardening or
+  multi-process session sharing. Only failed logins are rate limited (5 per IP
+  per 60 seconds, in memory).
 - SQLite and uploaded image files are local to one backend host. Backups and
   schema migrations are not automated.
-- The CORS policy only names the two local port-8080 development origins.
-- There is no frontend, profile-picture upload, general file attachment,
-  thumbnail generation, image resizing, or image compression yet.
+- There is no profile-picture upload, general file attachment, or server-side
+  thumbnail generation. The React frontend resizes images before upload.

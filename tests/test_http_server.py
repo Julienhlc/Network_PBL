@@ -7,7 +7,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from backend import database
+from backend import database, login_limiter
 from backend.http_server import create_http_server
 from backend.sessions import delete_session
 from backend.users import create_user, get_user_by_username
@@ -21,6 +21,7 @@ class HttpServerTests(unittest.TestCase):
         database.DATABASE_PATH = Path(self.temporary_directory.name) / "test.db"
         database.initialize_database()
         create_user("xavier", "Xavier", "correct password")
+        login_limiter.reset_login_failures()
 
         self.http_server = create_http_server("127.0.0.1", 0)
         self.server_thread = threading.Thread(

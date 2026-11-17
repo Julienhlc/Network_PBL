@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import ServerConnection, serve
 
+from backend import config
 from backend.conversations import get_conversation, user_can_access_conversation
 from backend.sessions import get_session_user_id
 from backend.users import get_public_user_by_id
@@ -256,5 +257,11 @@ def handle_websocket_connection(websocket: ServerConnection) -> None:
 
 
 def create_realtime_server(host: str, port: int):
-    """Create the synchronous AirMes WebSocket server."""
-    return serve(handle_websocket_connection, host, port)
+    """Create the synchronous AirMes WebSocket server.
+
+    Browsers always send an Origin header, so only allowlisted pages may
+    connect. Clients without an Origin header (tests, command-line tools)
+    remain accepted; they still have to authenticate with a session token.
+    """
+    allowed_origins = [*config.ALLOWED_ORIGINS, None]
+    return serve(handle_websocket_connection, host, port, origins=allowed_origins)

@@ -19,6 +19,14 @@ and history retrieval. WebSocket connections only receive realtime
 notifications and carry temporary typing and presence state. Messages cannot
 be created over WebSocket.
 
+## Allowed origins
+
+The opening handshake is accepted only when its `Origin` header is one of the
+allowed browser origins (`AIRMES_ALLOWED_ORIGINS`, or the two local development
+origins by default). Other origins receive `403 Forbidden` before any AirMes
+message is exchanged. Clients that send no `Origin` header, such as tests and
+command-line tools, are accepted and must still authenticate.
+
 ## Authentication
 
 Browser WebSocket clients cannot normally add AirMes's Bearer header to the

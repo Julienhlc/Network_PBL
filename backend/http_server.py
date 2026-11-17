@@ -1,10 +1,12 @@
 """Minimal HTTP server and request handling for AirMes."""
 
+import ipaddress
 import json
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from backend.config import ALLOWED_DEVELOPMENT_ORIGINS, MAX_IMAGE_SIZE
+from backend import config
+from backend.config import MAX_IMAGE_SIZE
 from backend.conversations import (
     create_or_get_direct_conversation,
     get_conversation,
@@ -29,6 +31,11 @@ from backend.messages import (
     get_messages,
     remove_message_reaction,
     set_message_reaction,
+)
+from backend.login_limiter import (
+    clear_login_failures,
+    get_retry_after_seconds,
+    record_login_failure,
 )
 from backend.media import (
     IMAGE_FORMATS,
@@ -57,7 +64,7 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
     def send_cors_headers(self, include_preflight_headers: bool = False) -> None:
         """Allow configured browser origins to call the development API."""
         request_origin = self.headers.get("Origin")
-        if request_origin not in ALLOWED_DEVELOPMENT_ORIGINS:
+        if request_origin not in config.ALLOWED_ORIGINS:
             return
 
         self.send_header("Access-Control-Allow-Origin", request_origin)
@@ -72,13 +79,44 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
                 "Authorization, Content-Type, X-Filename",
             )
 
-    def send_json_response(self, status_code: int, data: object) -> None:
+    def get_client_ip(self) -> str:
+        """Return the client IP, trusting only the proxy-appended value.
+
+        Behind the local TLS reverse proxy every peer address is loopback.
+        The proxy appends the real client address as the last
+        X-Forwarded-For entry; earlier entries can be forged by the client.
+        """
+        peer_ip = self.client_address[0]
+        forwarded_for = self.headers.get("X-Forwarded-For")
+        if forwarded_for is None:
+            return peer_ip
+        try:
+            peer_is_loopback = ipaddress.ip_address(peer_ip).is_loopback
+        except ValueError:
+            return peer_ip
+        if not peer_is_loopback:
+            return peer_ip
+        forwarded_values = [
+            value.strip() for value in forwarded_for.split(",") if value.strip()
+        ]
+        if not forwarded_values:
+            return peer_ip
+        return forwarded_values[-1]
+
+    def send_json_response(
+        self,
+        status_code: int,
+        data: object,
+        extra_headers: dict[str, str] | None = None,
+    ) -> None:
         """Send one UTF-8 JSON response with an accurate content length."""
         response_body = json.dumps(data, ensure_ascii=False).encode("utf-8")
 
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(response_body)))
+        for header_name, header_value in (extra_headers or {}).items():
+            self.send_header(header_name, header_value)
         self.send_cors_headers()
         self.end_headers()
         self.wfile.write(response_body)
@@ -89,10 +127,15 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
         data: bytes,
         filename: str | None,
     ) -> None:
-        """Send one raw binary response with image metadata headers."""
+        """Send one raw image response with metadata and cache headers.
+
+        Stored images never change, so browsers may keep them indefinitely.
+        The response depends on the caller's token, so caching stays private.
+        """
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, max-age=31536000, immutable")
         self.send_cors_headers()
         if filename is not None:
             ascii_filename = filename.encode("ascii", "ignore").decode("ascii")
@@ -481,14 +524,29 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
             self.send_missing_login_fields_response()
             return
 
+        client_ip = self.get_client_ip()
+        retry_after_seconds = get_retry_after_seconds(client_ip)
+        if retry_after_seconds is not None:
+            self.send_json_response(
+                HTTPStatus.TOO_MANY_REQUESTS,
+                {
+                    "success": False,
+                    "error": "Too many login attempts. Try again later.",
+                },
+                {"Retry-After": str(retry_after_seconds)},
+            )
+            return
+
         user = get_user_by_username(username)
         if user is None or not verify_password(password, user["password_hash"]):
+            record_login_failure(client_ip)
             self.send_json_response(
                 HTTPStatus.UNAUTHORIZED,
                 {"success": False, "error": "Invalid username or password"},
             )
             return
 
+        clear_login_failures(client_ip)
         session_token = create_session(int(user["id"]))
         self.send_json_response(
             HTTPStatus.OK,

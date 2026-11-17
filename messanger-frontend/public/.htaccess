@@ -1,0 +1,11 @@
+# Single-page application routing for Apache / LiteSpeed (Hostinger).
+# Serve existing files directly; send every other path to index.html so that
+# reloading /messenger does not return 404.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

@@ -27,8 +27,12 @@ An allowed origin receives its own value in `Access-Control-Allow-Origin`.
 API `OPTIONS` preflight responses also allow the implemented HTTP methods and
 the `Authorization`, `Content-Type`, and `X-Filename` request headers. Unknown
 origins receive no CORS permission headers, and requests without an `Origin`
-header continue to work normally. The policy is intentionally narrow and must
-be reviewed for a real deployment; see [`deployment.md`](deployment.md).
+header continue to work normally.
+
+For a deployment, set `AIRMES_ALLOWED_ORIGINS` to a comma-separated list of
+explicit origins, for example `https://<DOMAIN>,https://www.<DOMAIN>`. It
+replaces the two development origins. The `*` wildcard is rejected at startup.
+See [`deployment.md`](deployment.md).
 
 Protected endpoints require the session token returned by login:
 
@@ -85,6 +89,22 @@ was incorrect:
   "error": "Invalid username or password"
 }
 ```
+
+After 5 failed attempts from the same client IP within 60 seconds, further
+login requests from that IP return `429 Too Many Requests` with a
+`Retry-After` header (seconds), without checking the password:
+
+```json
+{
+  "success": false,
+  "error": "Too many login attempts. Try again later."
+}
+```
+
+A successful login clears the failures for that IP. Behind the local TLS
+reverse proxy, the client IP is the last `X-Forwarded-For` value; that header
+is trusted only when the direct peer is a loopback address. The counters live
+in server memory and reset when the backend restarts.
 
 Missing fields, malformed JSON, or non-UTF-8 JSON return `400 Bad Request`.
 Login creates an in-memory session but does not create a cookie.
@@ -294,7 +314,10 @@ type. Success returns `201 Created`:
 Requires authentication and current access to the image message's
 conversation. Success returns raw bytes with accurate `Content-Type` and
 `Content-Length` headers, plus an inline `Content-Disposition` when an ASCII
-display filename is available. It does not return JSON on success. Missing
+display filename is available. Successful responses also send
+`Cache-Control: private, max-age=31536000, immutable` because stored images
+never change; error responses are not cacheable. It does not return JSON on
+success. Missing
 authentication returns `401`, denied conversation access returns `403`, and a
 missing message, non-image message, or missing physical file returns `404`.
 
