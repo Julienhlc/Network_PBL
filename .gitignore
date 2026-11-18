@@ -15,6 +15,11 @@ downloads/
 eggs/
 .eggs/
 lib/
+# Exception : seuls ces fichiers du lib/ frontend sont versionnés
+!messanger-frontend/src/lib/
+messanger-frontend/src/lib/*
+!messanger-frontend/src/lib/imageCache.js
+!messanger-frontend/src/lib/prepareImage.js
 lib64/
 parts/
 sdist/
