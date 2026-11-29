@@ -67,6 +67,13 @@
   min-width: 0;
 }
 
+.welcome-logo {
+  display: block;
+  width: clamp(72px, 9vw, 140px);
+  height: auto;
+  margin: 0 auto 16px;
+}
+
 .welcome-text {
   margin: 0;
 

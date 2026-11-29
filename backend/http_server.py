@@ -2,6 +2,7 @@
 
 import ipaddress
 import json
+from urllib.parse import parse_qs, urlsplit
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -48,14 +49,20 @@ from backend.media import (
 from backend.passwords import verify_password
 from backend.realtime import (
     broadcast_conversation_event,
+    broadcast_user_updated,
     close_connections_for_session,
 )
 from backend.sessions import create_session, delete_session, get_session_user_id
 from backend.users import (
+    get_profile_picture,
     get_public_user_by_id,
     get_user_by_username,
     list_users,
+    replace_profile_picture,
 )
+
+PROFILE_PICTURE_PATH = "/api/me/profile-picture"
+IMMUTABLE_CACHE_CONTROL = "private, max-age=31536000, immutable"
 
 
 class AirMesRequestHandler(BaseHTTPRequestHandler):
@@ -126,6 +133,7 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
         content_type: str,
         data: bytes,
         filename: str | None,
+        cache_control: str = IMMUTABLE_CACHE_CONTROL,
     ) -> None:
         """Send one raw image response with metadata and cache headers.
 
@@ -135,7 +143,7 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "private, max-age=31536000, immutable")
+        self.send_header("Cache-Control", cache_control)
         self.send_cors_headers()
         if filename is not None:
             ascii_filename = filename.encode("ascii", "ignore").decode("ascii")
@@ -216,6 +224,11 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
 
         if self.path == "/api/conversations":
             self.handle_list_conversations_request()
+            return
+
+        profile_picture_user_id = self.get_profile_picture_user_id()
+        if profile_picture_user_id is not None:
+            self.handle_get_profile_picture_request(profile_picture_user_id)
             return
 
         message_route = self.get_message_resource_route()
@@ -318,6 +331,10 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
 
     def do_DELETE(self) -> None:
         """Handle the implemented DELETE routes."""
+        if self.path == PROFILE_PICTURE_PATH:
+            self.handle_remove_profile_picture_request()
+            return
+
         message_route = self.get_message_resource_route()
         if message_route is not None:
             message_id, message_action = message_route
@@ -364,7 +381,11 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
         self.handle_edit_message_request(message_id)
 
     def do_PUT(self) -> None:
-        """Handle creating or replacing a message reaction."""
+        """Handle reactions and profile-picture uploads."""
+        if self.path == PROFILE_PICTURE_PATH:
+            self.handle_set_profile_picture_request()
+            return
+
         message_route = self.get_message_resource_route()
         if message_route is None:
             self.send_json_response(HTTPStatus.NOT_FOUND, {"error": "Not found"})
@@ -435,6 +456,19 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
             return None
 
         return group_id, group_action
+
+    def get_profile_picture_user_id(self) -> int | None:
+        """Return the user ID from /api/users/{id}/profile-picture[?v=...]."""
+        path_parts = urlsplit(self.path).path.strip("/").split("/")
+        if len(path_parts) != 4:
+            return None
+        if path_parts[:2] != ["api", "users"] or path_parts[3] != "profile-picture":
+            return None
+        try:
+            user_id = int(path_parts[2])
+        except ValueError:
+            return None
+        return user_id if user_id > 0 else None
 
     def get_message_resource_route(self) -> tuple[int, str | None] | None:
         """Return the message ID and optional action from a message path."""
@@ -874,6 +908,117 @@ class AirMesRequestHandler(BaseHTTPRequestHandler):
             image_data,
             image_information["image_filename"],
         )
+
+    def handle_get_profile_picture_request(self, user_id: int) -> None:
+        """Return a user's profile picture to any authenticated user.
+
+        Clients add ``?v=<version>`` (the stored filename) to the URL; such
+        versioned URLs never change content and may be cached indefinitely.
+        """
+        if self.require_authenticated_user_id() is None:
+            return
+
+        stored_filename = get_profile_picture(user_id)
+        if stored_filename is None:
+            self.send_json_response(
+                HTTPStatus.NOT_FOUND,
+                {"error": "Profile picture not found"},
+            )
+            return
+
+        content_type = None
+        for extension, image_content_type in IMAGE_FORMATS.values():
+            if stored_filename.endswith(extension):
+                content_type = image_content_type
+        try:
+            image_data = get_stored_image_path(stored_filename).read_bytes()
+        except FileNotFoundError:
+            content_type = None
+        if content_type is None:
+            self.send_json_response(
+                HTTPStatus.NOT_FOUND,
+                {"error": "Profile picture not found"},
+            )
+            return
+
+        versioned = "v" in parse_qs(urlsplit(self.path).query)
+        self.send_binary_response(
+            content_type,
+            image_data,
+            None,
+            IMMUTABLE_CACHE_CONTROL if versioned else "private, no-cache",
+        )
+
+    def handle_set_profile_picture_request(self) -> None:
+        """Validate and store the authenticated user's new profile picture."""
+        user_id = self.require_authenticated_user_id()
+        if user_id is None:
+            return
+
+        declared_content_type = self.headers.get("Content-Type")
+        supported_content_types = {
+            content_type for _, content_type in IMAGE_FORMATS.values()
+        }
+        if declared_content_type not in supported_content_types:
+            self.send_json_response(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Content-Type must be image/jpeg, image/png, or image/webp."},
+            )
+            return
+
+        image_data = self.read_image_request_body()
+        if image_data is None:
+            return
+
+        image_format = detect_image_format(image_data)
+        if image_format is None or IMAGE_FORMATS[image_format][1] != declared_content_type:
+            self.send_json_response(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Image data is not a matching JPEG, PNG, or WebP file."},
+            )
+            return
+
+        try:
+            stored_filename = write_image_file(image_data, image_format)
+        except OSError:
+            self.send_json_response(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": "Image file could not be stored."},
+            )
+            return
+        try:
+            previous_filename = replace_profile_picture(user_id, stored_filename)
+        except Exception:
+            remove_image_file(stored_filename)
+            self.send_json_response(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": "Profile picture could not be stored."},
+            )
+            return
+
+        remove_image_file(previous_filename)
+        self.send_profile_update(user_id)
+
+    def handle_remove_profile_picture_request(self) -> None:
+        """Remove the authenticated user's profile picture, if any."""
+        user_id = self.require_authenticated_user_id()
+        if user_id is None:
+            return
+
+        try:
+            previous_filename = replace_profile_picture(user_id, None)
+        except LookupError:
+            self.send_unauthorized_response()
+            return
+        remove_image_file(previous_filename)
+        self.send_profile_update(user_id)
+
+    def send_profile_update(self, user_id: int) -> None:
+        """Answer with the updated user and notify realtime clients."""
+        user = get_public_user_by_id(user_id)
+        self.send_json_response(HTTPStatus.OK, {"user": user})
+        if user is not None:
+            broadcast_user_updated(user)
 
     def handle_edit_message_request(self, message_id: int) -> None:
         """Edit a message using its authenticated sender."""

@@ -89,3 +89,20 @@ src/
 ├── App.jsx
 └── main.jsx
 ```
+
+## Second client (`pro/`)
+
+`pro/` is an alternative interface (neutral, light/dark theme) served
+unlisted at `https://airmes2.<DOMAIN>`. It reuses the API layer, store,
+realtime hook and image helpers from `src/`; only the views and styles are
+its own, so the main client is unaffected.
+
+```text
+npm run dev:pro      # dev server on 127.0.0.1:8080 (stop the main one first)
+npm run build:pro    # output in dist-pro/, same .env.production as the main client
+rsync -az --delete dist-pro/ airmes:/var/www/airmes2/
+```
+
+The page sends `noindex` (meta tag, `X-Robots-Tag` header in Caddy) and ships
+a `robots.txt` that disallows crawling. Its origin must be listed in the
+backend's `AIRMES_ALLOWED_ORIGINS`.

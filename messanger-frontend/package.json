@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:pro": "vite --config vite.pro.config.js",
     "build": "vite build",
+    "build:pro": "vite build --config vite.pro.config.js",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:pro": "vite preview --config vite.pro.config.js"
   },
   "dependencies": {
     "axios": "^1.20.0",

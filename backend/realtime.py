@@ -98,6 +98,13 @@ def _broadcast_presence(user_id: int, online: bool) -> None:
         _send_event(connection, event)
 
 
+def broadcast_user_updated(user: dict) -> None:
+    """Tell every authenticated client that a user's public profile changed."""
+    event = {"type": "user_updated", "user": user}
+    for connection in _connection_snapshot():
+        _send_event(connection, event)
+
+
 def broadcast_conversation_event(conversation_id: int, event: dict) -> None:
     """Send an event only to users who currently access the conversation."""
     for connection in _connection_snapshot():

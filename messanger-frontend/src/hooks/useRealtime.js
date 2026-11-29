@@ -7,15 +7,18 @@ import { useChatStore } from "../store/useChatStore";
 /**
  * Keep one authenticated WebSocket open while a session exists and route
  * its events into the store. Returns a stable `send(event)` function.
+ * Events the store does not handle are passed to the optional `onOtherEvent`.
  */
-export function useRealtime(onNotice) {
+export function useRealtime(onNotice, onOtherEvent) {
   const token = useChatStore((state) => state.session?.token);
   const connectionRef = useRef(null);
   const onNoticeRef = useRef(onNotice);
+  const onOtherEventRef = useRef(onOtherEvent);
 
   useEffect(() => {
     onNoticeRef.current = onNotice;
-  }, [onNotice]);
+    onOtherEventRef.current = onOtherEvent;
+  }, [onNotice, onOtherEvent]);
 
   useEffect(() => {
     if (!token) {
@@ -80,6 +83,7 @@ export function useRealtime(onNotice) {
           onNoticeRef.current?.(`Realtime: ${event.error}`);
           break;
         default:
+          onOtherEventRef.current?.(event);
           break;
       }
     }

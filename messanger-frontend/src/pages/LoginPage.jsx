@@ -4,6 +4,7 @@ import { login } from "../api/auth";
 import { errorMessage } from "../api/http";
 import { useChatStore } from "../store/useChatStore";
 import "./LoginPage.css";
+import logoUrl from "../assets/logo.png";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ function LoginPage() {
       <div className="sparkle sparkle-three">✧</div>
 
       <section className="welcome-section">
+        <img className="welcome-logo" src={logoUrl} alt="AirMes" />
         <p className="welcome-text">
           WELCOME
           <br />

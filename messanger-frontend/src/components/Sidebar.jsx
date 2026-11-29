@@ -1,4 +1,5 @@
 import { useState } from "react";
+import logoUrl from "../assets/logo.png";
 
 function Sidebar({
   chats,
@@ -17,6 +18,11 @@ function Sidebar({
 
   return (
     <aside className="sidebar">
+      <div className="sidebar-brand">
+        <img src={logoUrl} alt="" aria-hidden="true" />
+        <span>AirMes</span>
+      </div>
+
       <div className="profile profile-menu-container">
         <button
           className="profile-button"

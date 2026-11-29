@@ -64,7 +64,7 @@ def list_users() -> list[dict[str, object]]:
     try:
         rows = connection.execute(
             """
-            SELECT id, username, display_name, last_seen
+            SELECT id, username, display_name, profile_picture, last_seen
             FROM users
             ORDER BY username
             """
@@ -118,6 +118,58 @@ def get_public_user_by_id(user_id: int) -> dict[str, object] | None:
         return None
 
     return dict(row)
+
+
+def get_profile_picture(user_id: int) -> str | None:
+    """Return the stored profile-picture filename of one user, if any."""
+    connection = get_database_connection()
+
+    try:
+        row = connection.execute(
+            """
+            SELECT profile_picture
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+
+    if row is None:
+        return None
+
+    return row["profile_picture"]
+
+
+def replace_profile_picture(user_id: int, stored_filename: str | None) -> str | None:
+    """Store a new profile picture (or None) and return the previous filename."""
+    connection = get_database_connection()
+
+    try:
+        row = connection.execute(
+            """
+            SELECT profile_picture
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+        if row is None:
+            raise LookupError("User not found.")
+        connection.execute(
+            """
+            UPDATE users
+            SET profile_picture = ?
+            WHERE id = ?
+            """,
+            (stored_filename, user_id),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    return row["profile_picture"]
 
 
 def delete_user(username: str) -> bool:
