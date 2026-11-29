@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct BlurView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {

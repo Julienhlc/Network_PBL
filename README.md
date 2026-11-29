@@ -13,6 +13,12 @@ Messages support replies, permanent author deletion, and predefined emoji
 reactions; text messages also support author editing. Authenticated WebSocket
 connections provide realtime message notifications, typing, and presence.
 
+## Clients
+
+- Web client (main) and web client "pro": see [`messanger-frontend/`](messanger-frontend/).
+- macOS client (SwiftUI): see [`messanger/README.md`](messanger/README.md) and
+  [`messanger/ARCHITECTURE.md`](messanger/ARCHITECTURE.md).
+
 ## Start the backend
 
 From the repository root, run:

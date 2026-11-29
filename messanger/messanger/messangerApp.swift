@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import Combine
 
 @main
 struct messangerApp: App {
+    @StateObject private var environment = AppEnvironment()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(environment)
                 .frame(minWidth: 900, minHeight: 600)
         }
         // Стартовый размер окна остается прежним (screen.width / 1.2, screen.height - 60),но теперь вёрстка подстраивается под любой размер, включая полноэкранный режим.
